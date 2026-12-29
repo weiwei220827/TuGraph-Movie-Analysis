@@ -1,0 +1,1 @@
+CALL dbms.graph.getGraphSchema()

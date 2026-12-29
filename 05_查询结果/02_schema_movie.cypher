@@ -1,0 +1,1 @@
+CALL db.createVertexLabel("movie","id","id","int32",false,"title","string",false,"tagline","string",false,"summary","string",true,"poster_image","string",true,"duration","int32",false,"rated","string",true)

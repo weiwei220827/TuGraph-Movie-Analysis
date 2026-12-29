@@ -1,0 +1,4 @@
+label,rows,encoding,duplicate_pk,duplicate_edges,missing_endpoints,empty_fields,sha256
+person,665,gb18030,0,0,0,{},a85ef45f353d6c2457355589a74df469e27e1e358a5f7f50423f571698155445
+movie,54,utf-8-sig,0,0,0,{},4bb6b61ed1c84f5291bd6a39eb900ec1a5f07445a12764f2d0c8963451288174
+produce,60,utf-8-sig,0,0,0,{},d95cdd06e6a91c3a79c467558f070e5abe304553dbc7af2701c96e49fd9c11d5
