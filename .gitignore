@@ -1,0 +1,10 @@
+.secret*
+.env
+.env.*
+*.token
+.venv/
+__pycache__/
+.runtime/
+*.log
+*.db
+*.mdb
