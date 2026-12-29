@@ -6,11 +6,11 @@
 
 ## 二、TuGraph 平台安装与部署
 
-本实验采用 Docker 部署 TuGraph 4.5.2。首先安装并启动 Docker，从 TuGraph 官方发布源下载运行镜像，并将镜像导入 Docker。
+本实验采用 Docker 部署 TuGraph 4.5.2。安装并启动 Docker，下载 TuGraph 运行镜像并导入。
 
 随后配置数据存储目录和服务端口，启动 TuGraph 容器，检查容器运行状态，确认数据库服务正常启动。
 
-服务启动后，使用浏览器访问 Web 控制台，以管理员账号登录系统，进入图管理界面。登录成功后的界面如图 1 所示。
+启动服务后通过浏览器登录 TuGraph Web 控制台，如图 1 所示。
 
 ![实验图 1](images/figure_01.png)
 
@@ -52,7 +52,7 @@
 
 ### （一）图及标签创建
 
-先建立 movie_graph，再在该图中创建两个顶点标签和制片关系标签。以人物标签为例，id 类型为 INT32 且作为主键，name 为字符串类型。produce 边约束起点必须为 person，终点必须为 movie。核心 Cypher 语句如下（长语句按行整理）：
+先建立 movie_graph，再在该图中创建两个顶点标签和制片关系标签。以人物标签为例，id 类型为 INT32 且作为主键，name 为字符串类型。produce 边约束起点必须为 person，终点必须为 movie。核心 Cypher 语句如下：
 
 ```cypher
 CALL dbms.graph.createGraph('movie_graph',
@@ -88,7 +88,7 @@ MATCH (:person)-[r:produce]->(:movie) RETURN count(r) AS produce_count
 | 制片关系 | 60 | 60 |
 | 节点总数 | 719 | 719 |
 
-导入后的节点数、关系数与处理后数据一致，进一步以编号和属性逐条核对，数据库导出的集合与输入集合一致。
+根据节点编号和属性核对，数据库中的节点和关系与预处理结果一致。
 
 ## 五、图数据库增删改查实验
 
@@ -161,7 +161,7 @@ MATCH (m:movie {id:900002}) DELETE m
 
 ### （一）制片人参与电影数量统计
 
-在电影制片关系网络中，制片人参与电影的数量可反映其在本数据集中的制片活动范围。设计聚合查询，沿 person 到 movie 的 produce 边匹配每位制片人，使用 count(DISTINCT m.id) 统计不同电影的数量，按照数量降序、人物编号升序排序，取前十名。
+沿 person 到 movie 的 produce 边进行查询，使用 count(DISTINCT m.id) 统计每位制片人参与的电影数量，按电影数量降序、人物编号升序排列，取前十名。
 
 ```cypher
 MATCH (p:person)-[:produce]->(m:movie)
@@ -189,7 +189,7 @@ ORDER BY movie_count DESC,person_id ASC LIMIT 10
 | 13 | Lily Wachowski | 1 |
 | 14 | Lana Wachowski | 1 |
 
-结果显示，Bob Weinstein 和 Harvey Weinstein 均关联 4 部电影，位于本数据集首位；Joel Silver、Christopher Nolan 和 Peter Jackson 各关联 3 部电影。这里的统计仅反映课程数据中的制片关系，不代表这些制片人的全部职业作品数量。
+结果显示，Bob Weinstein 和 Harvey Weinstein 均关联 4 部电影，位于本数据集首位；Joel Silver、Christopher Nolan 和 Peter Jackson 各关联 3 部电影。统计范围为本实验数据集。
 
 ### （二）电影制片人数统计
 
@@ -221,19 +221,17 @@ ORDER BY producer_count DESC,movie_id ASC LIMIT 10
 | 598 | Schindler's List | 2 |
 | 710 | Star Wars: Episode V - The Empire Strikes Back | 2 |
 
-Cloud Atlas、三部《指环王》系列电影等七部电影各关联 3 位制片人，是本数据集的最高值。通过两组聚合查询可以分别从人物和电影角度理解关系网络。两组前十结果均与 Python 对原始 CSV 的独立统计逐行一致。
+Cloud Atlas、三部《指环王》系列电影等七部电影各关联 3 位制片人，是本数据集的最高值。两组前十结果与 Python 对原始 CSV 的统计结果一致。
 
 ## 七、实验总结
 
-本实验完成 TuGraph 部署与登录、属性图模型建立、数据导入、增删改查和聚合查询。删除临时测试数据后重新核对，库中仍有 665 个人物节点、54 个电影节点和 60 条制片关系，节点总数为 719。实验表明，借助 Cypher 模式匹配与聚合函数，可以在属性图中便捷地完成关联数据管理及统计分析。
+本实验完成 TuGraph 部署与登录、属性图模型建立、数据导入、增删改查和聚合查询。删除临时测试数据后重新核对，库中仍有 665 个人物节点、54 个电影节点和 60 条制片关系，节点总数为 719。通过本次实验，熟悉了 TuGraph 的图模型创建和数据导入流程，掌握了基本的 Cypher 增删改查及聚合查询方法。
 
-## 复现实验与配套文件
+## 实验文件说明
 
 - `04_实验代码/`：数据清洗、Schema 配置、导入、查询、客户端与验证脚本。
 - `03_部署与配置/`：原实验的 Docker 部署脚本。
 - `05_查询结果/`：核心 Cypher 查询及统计结果。
 - `07_实验记录/`：环境、数据处理、导入和结果说明。
 
-原始 movie.csv、person.csv、produce.csv 来自课堂资料；本仓库不重复公开分发课程原始数据。复现时将自己的合法课程数据放在 `01_原始数据/` 中，按部署记录配置 TuGraph 4.5.2。实际管理员密码存放在本地，不纳入版本控制。请在独立测试图中运行增删改查脚本。
-
-已发布的报告：[CSDN](https://blog.csdn.net/m0_65225465/article/details/173148444)。
+原始 movie.csv、person.csv、produce.csv 来自课堂资料；复现时将数据放在 `01_原始数据/` 中，按部署记录配置 TuGraph 4.5.2。
